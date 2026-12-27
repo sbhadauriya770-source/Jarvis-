@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b18"><link rel="manifest" href="manifest.webmanifest">
+<title>J.A.R.V.I.S. v2</title>
+<style>
+:root{--cyan:#36e6ff;--bg:#050b18}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 32%,#12345a,#071326 44%,#030711 82%);color:#eafaff;font-family:system-ui,sans-serif;min-height:100vh}
+main{max-width:560px;margin:auto;padding:env(safe-area-inset-top) 18px 28px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;padding:18px 0;border-bottom:1px solid #1d5272}.brand{color:var(--cyan);letter-spacing:.2em;font-weight:800;font-size:14px}.status{font-size:11px;color:#8fffd0}
+.hero{display:flex;align-items:center;flex-direction:column;padding:30px 0 20px}.ring{width:min(62vw,250px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#36e6ff,transparent 18%,#147bff 35%,transparent 52%,#36e6ff 70%,transparent 90%,#147bff);animation:spin 16s linear infinite;filter:drop-shadow(0 0 15px #168bff88)}.core{width:78%;height:78%;border:1px solid #42dfff;background:radial-gradient(circle,#123f68,#061020 72%);border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 30px #0b9fff55}.core b{font-weight:300;font-size:clamp(25px,7vw,39px);letter-spacing:.1em;text-shadow:0 0 18px #36e6ff}@keyframes spin{to{transform:rotate(360deg)}}
+#state{color:#a7d6ec;letter-spacing:.14em;font-size:12px;margin-top:22px;text-align:center;min-height:18px}.panel{background:#09172aeb;border:1px solid #1c5271;border-radius:18px;padding:15px;box-shadow:0 8px 32px #0006}#log{height:180px;overflow:auto;display:flex;flex-direction:column;gap:9px;font-size:14px}.msg{padding:10px 12px;border-radius:12px;max-width:90%;line-height:1.4}.bot{background:#0d2943;border:1px solid #1b6383;align-self:flex-start}.user{background:#103a66;border:1px solid #247fc0;align-self:flex-end}
+button{border:1px solid #38dfff;background:linear-gradient(135deg,#0b4e83,#09223c);color:#eaffff;border-radius:12px;padding:13px;font-weight:700}.actions{display:flex;gap:9px;margin-top:13px}.actions button{flex:1}#wake{width:100%;margin-top:13px;padding:17px;font-size:15px;letter-spacing:.08em}#wake.active{background:linear-gradient(135deg,#8a2c42,#351323);border-color:#ff7996}
+.controls{display:flex;gap:8px;margin-top:12px}.controls input{min-width:0;flex:1;background:#06101e;border:1px solid #245477;border-radius:12px;color:white;padding:12px;font-size:15px}.note{font-size:11px;color:#829bb5;line-height:1.5;margin:13px 2px 0}footer{text-align:center;color:#54718d;font-size:10px;letter-spacing:.12em;margin-top:auto;padding-top:20px}
+</style></head>
+<body><main>
+<header><div class="brand">STARK INDUSTRIES</div><div class="status">● JARVIS v2</div></header>
+<section class="hero"><div class="ring"><div class="core"><b>J.A.R.V.I.S.</b></div></div><div id="state">VOICE SYSTEM STANDBY</div></section>
+<section class="panel"><div id="log" aria-live="polite"><div class="msg bot">Hello. Main JARVIS hoon. “Start Hey Jarvis” dabao, phir “Hey Jarvis” bolo. Hindi aur English dono supported hain.</div></div>
+<div class="actions"><button id="wake">🎙 START “HEY JARVIS”</button><button id="stop">STOP</button></div>
+<div class="controls"><input id="input" placeholder="Type a message..."><button id="send">SEND</button></div>
+<p class="note">Foreground demo: screen khuli aur app active rehni chahiye. Wake phrase recognition browser speech recognition par depend karta hai. Android Chrome/browser background mein continuously nahi sunega. Mic permission allow karein.</p></section>
+<footer>J.A.R.V.I.S. // VOICE ACTIVATION PROTOTYPE</footer></main>
+<script>
+const log=document.querySelector('#log'),state=document.querySelector('#state'),wake=document.querySelector('#wake');
+function add(t,c='bot'){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight}
+function speak(t){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';speechSynthesis.speak(u)}
+function answer(q){let s=q.toLowerCase(),a;if(/time|समय|kitne baje/.test(s))a='Abhi '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' baj rahe hain.';
+else if(/date|तारीख|आज कौन/.test(s))a='Aaj '+new Date().toLocaleDateString('en-IN',{dateStyle:'full'})+' hai.';
+else if(/hello|hi|namaste|नमस्ते/.test(s))a='Namaste! Main aapki madad ke liye taiyaar hoon.';
+else if(/who are you|tum kaun|तुम कौन/.test(s))a='Main JARVIS hoon, aapka Hindi-English assistant prototype.';
+else a='Aapka command mila: '+q+'. Main abhi prototype mode mein hoon. Full AI answers ke liye secure AI backend connect karna hoga.';
+add(a);speak(a)}
+function submit(q){if(!q.trim())return;add(q,'user');answer(q)}
+document.querySelector('#send').onclick=()=>{let i=document.querySelector('#input');submit(i.value);i.value=''};
+document.querySelector('#input').addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('#send').click()});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,active=false,commandMode=false;
+if(!SR){wake.disabled=true;wake.textContent='SPEECH RECOGNITION NOT AVAILABLE';state.textContent='BROWSER DOES NOT SUPPORT VOICE INPUT';}
+else{
+ rec=new SR();rec.lang='hi-IN';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onstart=()=>{state.textContent=commandMode?'LISTENING FOR YOUR COMMAND':'LISTENING FOR “HEY JARVIS”';wake.classList.add('active');wake.textContent='● LISTENING — SAY “HEY JARVIS”'};
+ rec.onresult=e=>{for(let n=e.resultIndex;n<e.results.length;n++){if(!e.results[n].isFinal)continue;let t=e.results[n][0].transcript.trim(),s=t.toLowerCase();if(!commandMode){if(/hey\s*jarvis|jarvis|हे जार्विस|जार्विस/.test(s)){add(t,'user');commandMode=true;state.textContent='ACTIVATED — SPEAK YOUR COMMAND';speak('Yes Sir, how can I help you?');} }
+ else {add(t,'user');commandMode=false;answer(t);state.textContent='WAKE PHRASE MODE';}}};
+ rec.onerror=e=>{state.textContent='VOICE ERROR: '+e.error;};
+ rec.onend=()=>{if(active){try{rec.start()}catch(e){}}else{wake.classList.remove('active');wake.textContent='🎙 START “HEY JARVIS”';state.textContent='VOICE SYSTEM STANDBY'}};
+ wake.onclick=()=>{if(active)return;active=true;commandMode=false;try{rec.start()}catch(e){state.textContent='Could not start microphone'}};
+ document.querySelector('#stop').onclick=()=>{active=false;commandMode=false;rec.stop();state.textContent='VOICE SYSTEM STOPPED'};
+}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
